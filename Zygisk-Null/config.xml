@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<!--
+
+  Zygisk Null
+
+  Values: 1=hide, 0=real value.
+  Save the file, force-stop the app, then reopen it to apply.
+  Remove this file to revert to stock.
+
+-->
+
+<zygisknull>
+
+  <sensors>0</sensors>            <!-- empty sensor list -->
+  <features>0</features>          <!-- hasSystemFeature=false -->
+  <codecs>0</codecs>              <!-- 0 media codecs -->
+  <usb>0</usb>                    <!-- empty USB device/accessory lists -->
+
+  <camera>0</camera>              <!-- no Camera2/Camera1 API -->
+  <drm>0</drm>                    <!-- empty MediaDrm properties -->
+  <gps>0</gps>                    <!-- no location providers -->
+  <cpu_rev>0</cpu_rev>            <!-- generic CPU/SoC identity -->
+  <manufacturer>0</manufacturer>  <!-- generic Build.MANUFACTURER/BRAND/PRODUCT/DEVICE -->
+  <gl_ext>0</gl_ext>              <!-- empty GL_EXTENSIONS/GL_VENDOR/EGL strings -->
+  <inputs>0</inputs>              <!-- no InputDevice IDs -->
+
+  <audio>0</audio>                <!-- [IN DEVELOPMENT] audio codec/amplifier as "unknown" -->
+  <charger>0</charger>            <!-- [IN DEVELOPMENT] charger/PMIC identity as "unknown" -->
+
+</zygisknull>
