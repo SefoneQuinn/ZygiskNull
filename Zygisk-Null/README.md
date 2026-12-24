@@ -1,6 +1,6 @@
 # Zygisk Null
 
-By Selena. arm64 only.
+@Selena
 
 Per app hardware hiding. Works with Magisk Zygisk, Zygisk Next, ReZygisk, NeoZygisk, NyaZygisk.
 
