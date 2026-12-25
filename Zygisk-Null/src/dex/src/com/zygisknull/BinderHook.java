@@ -2,6 +2,7 @@ package com.zygisknull;
 
 import android.os.IBinder;
 import java.lang.reflect.Array;
+import java.lang.reflect.Field;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -352,6 +353,25 @@ final class BinderHook {
                 new Class<?>[] { ismClass }, handler);
         smField.set(null, proxy);
         installed = true;
+        // ServiceManager.getService() checks sCache before the service manager.
+        // Update only cached entries for active services; wrapping every cached
+        // service disturbed app startup.
+        try {
+            Field cacheField = smClass.getDeclaredField("sCache");
+            cacheField.setAccessible(true);
+            Map<String, IBinder> cache = (Map<String, IBinder>) cacheField.get(null);
+            if (cache != null) {
+                for (Spec s : active.values()) {
+                    IBinder cached = cache.get(s.service);
+                    if (cached != null) {
+                        cache.put(s.service, (IBinder) handler.wrap(s, cached));
+                        android.util.Log.i(TAG, "hid cached service " + s.service);
+                    }
+                }
+            }
+        } catch (Throwable t) {
+            android.util.Log.w(TAG, "could not update cached services", t);
+        }
         android.util.Log.i(TAG, "active services " + active.keySet());
     }
 
@@ -600,7 +620,7 @@ final class BinderHook {
          * layers must be wrapped. Caching by realBinder keeps proxy identity
          * stable.
          */
-        private Object wrap(Spec s, IBinder realBinder) {
+        Object wrap(Spec s, IBinder realBinder) {
             synchronized (cache) {
                 Object[] c = cache.get(s.service);
                 if (c != null && c[0] == realBinder) {
