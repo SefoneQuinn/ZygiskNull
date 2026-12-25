@@ -1,6 +1,6 @@
 id=zygisknull
 name=ZygiskNull
 version=v1.1
-versionCode=8
+versionCode=11
 author=Selena
-description=Zygisk Null is a module that helps you hide certain Hardware Identifiers Not covered under Conventional Means
+description=Boolean per app hiding. Config /data/local/tmp/zygisknull.xml: 1=hide, 0=real. Switches: sensors, features, codecs, usb, camera, drm, gps, cpu_rev, manufacturer, gl_ext, inputs, audio, charger. Magisk Zygisk, Zygisk Next, ReZygisk, NeoZygisk, NyaZygisk. Off: setprop zygisknull.enable 0. Scope: broad 1=all apps, 0=listed packages. Log: logcat -s ZygiskNull.

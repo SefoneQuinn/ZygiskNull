@@ -17,7 +17,7 @@
   <!-- <package>com.example.app</package> -->
   <!-- <package>com.another.app</package> -->
 
-  <current-launcher></current-launcher> <!-- cached home app, refreshed on reboot (Currently it has a small auto cache bug) -->
+  <current-launcher></current-launcher> <!-- cached home app, refreshed on reboot -->
   <launcher-safety>1</launcher-safety>  <!-- 1=skip launcher, 0=hook it -->
   <media-provider-safety>1</media-provider-safety> <!-- 1=skip media/storage providers, 0=hook them -->
   <contacts-provider-safety>1</contacts-provider-safety> <!-- 1=skip contacts providers, 0=hook them -->
