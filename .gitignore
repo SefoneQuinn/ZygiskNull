@@ -1,0 +1,18 @@
+# Build output
+/out/
+*.zip
+*.dex
+*.so
+*.class
+*.jar
+
+# Tool caches
+/.zygisknull-build/
+/.applicationbounder-build/
+
+# Editor and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
