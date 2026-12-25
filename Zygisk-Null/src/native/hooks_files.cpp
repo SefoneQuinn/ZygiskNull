@@ -16,6 +16,8 @@
 #define ZN_VALUE_LEN 8
 
 extern "C" int (*zygisknull_orig_prop_get)(const char *, char *);
+extern "C" int (*zygisknull_orig_prop_cb)(const void *,
+        void (*)(void *, const char *, const char *, uint32_t), void *);
 
 extern "C" const char *hw_get_cpuinfo(size_t *out_len);
 extern "C" const char *hw_get_file_text(const char *path, size_t *out_len);
@@ -131,14 +133,14 @@ static const FileRule FILE_RULES[] = {
 
 static const char *const GPS_PROP_BASE[] = { nullptr };
 static const char *const GPS_PROP_PREFIX[] = {
-    "persist.radio.", "ro.gps.", "vendor.gps.", "persist.vendor.gps.",
+    "ro.gps.", "vendor.gps.", "persist.vendor.gps.",
     "ro.vendor.gps.", "init.svc.gps", nullptr
 };
 static const char *const CPU_PROP_BASE[] = {
-    "ro.board.platform", "ro.soc.model", "ro.soc.manufacturer",
-    "ro.hardware.chipname", nullptr
+    "ro.soc.model", "ro.soc.manufacturer", "ro.hardware.chipname",
+    "ro.board.platform", nullptr
 };
-static const char *const CPU_PROP_PREFIX[] = { "ro.soc.", "ro.board.", nullptr };
+static const char *const CPU_PROP_PREFIX[] = { nullptr };
 static const char *const AUDIO_PROP_BASE[] = {
     "ro.hardware.audio.primary", "ro.hardware.audio.output", nullptr
 };
@@ -494,10 +496,31 @@ extern "C" int zygisknull_prop_get_hook(const char *name, char *value) {
     return real;
 }
 
+// Forwards the original callback so its serial and caching stay intact.
+// Only the value buffer is copied and passed through the property rules.
+static void prop_cb_forward(void *cookie, const char *name,
+        const char *value, uint32_t serial) {
+    char buf[PROP_VALUE_MAX];
+    size_t n = strlen(value);
+    if (n >= PROP_VALUE_MAX) n = PROP_VALUE_MAX - 1;
+    memcpy(buf, value, n);
+    buf[n] = 0;
+    if (g_feat_audio || g_feat_charger) diag_prop(name);
+    apply_prop_rules(name, buf, nullptr);
+    struct Saved { void *cb; void *cookie; } s;
+    memcpy(&s, cookie, sizeof(s));
+    s.cb ? ((void (*)(void *, const char *, const char *, uint32_t)) s.cb)(
+            s.cookie, name, buf, serial) : (void) 0;
+}
+
 // Callback variant of the property read hook.
 extern "C" int zygisknull_prop_cb_hook(const void *pi,
         void (*callback)(void *, const char *, const char *, uint32_t), void *cookie) {
     if (!pi || !callback) return -1;
+    if (zygisknull_orig_prop_cb) {
+        void *saved[2] = { (void *) callback, cookie };
+        return zygisknull_orig_prop_cb(pi, prop_cb_forward, saved);
+    }
     char name[PROP_NAME_MAX];
     char value[PROP_VALUE_MAX];
     name[0] = 0;

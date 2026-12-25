@@ -11,6 +11,8 @@
 #define ZN_TAG "ZygiskNull"
 
 extern "C" int (*zygisknull_orig_prop_get)(const char *, char *) = nullptr;
+extern "C" int (*zygisknull_orig_prop_cb)(const void *,
+        void (*)(void *, const char *, const char *, uint32_t), void *) = nullptr;
 extern "C" int (*zygisknull_orig_open)(const char *, int, ...) = nullptr;
 extern "C" int (*zygisknull_orig_openat)(int, const char *, int, ...) = nullptr;
 
@@ -69,7 +71,7 @@ void hooks_install_all(zygisk::Api *api) {
         reg(want_prop, libs[i].has_propget, "__system_property_get",
             (void *) zygisknull_prop_get_hook, (void **) &zygisknull_orig_prop_get);
         reg(want_prop, libs[i].has_propcb, "__system_property_read_callback",
-            (void *) zygisknull_prop_cb_hook, nullptr);
+            (void *) zygisknull_prop_cb_hook, (void **) &zygisknull_orig_prop_cb);
         reg(want_link, libs[i].has_readlink, "readlink",
             (void *) zygisknull_readlink_hook, nullptr);
         reg(want_link, libs[i].has_readlinkat, "readlinkat",
