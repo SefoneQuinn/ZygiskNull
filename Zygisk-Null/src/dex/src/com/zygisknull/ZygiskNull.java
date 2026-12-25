@@ -41,4 +41,11 @@ public final class ZygiskNull {
         RuleEngine.install(flags);
         android.util.Log.i("ZygiskNull", "rules loaded");
     }
+
+    /** Installs rules that need a running ActivityThread.
+     * Used by: native postAppSpecialize() when features is on.
+     * Calls: RuleEngine.installLate(). */
+    public static void installLate() {
+        RuleEngine.installLate();
+    }
 }

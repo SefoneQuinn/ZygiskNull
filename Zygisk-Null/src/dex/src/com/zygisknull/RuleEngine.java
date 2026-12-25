@@ -14,6 +14,22 @@ final class RuleEngine {
     }
 
     /**
+     * Replaces ActivityThread.sPackageManager after the app process is up.
+     * Used by: ZygiskNull.installLate(), called from native
+     * postAppSpecialize() when the features switch is on.
+     * Calls: PmsProxy.install().
+     * ActivityThread does not exist at preAppSpecialize, so the cached
+     * package manager can only be swapped once specialization has finished.
+     */
+    static void installLate() {
+        try {
+            PmsProxy.install();
+        } catch (Throwable t) {
+            android.util.Log.w("ZygiskNull", "package features did not load", t);
+        }
+    }
+
+    /**
      * Rewrites Build fields, then installs the service proxies.
      * Used by: ZygiskNull.install(long).
      * Calls: applyBuildRules(long), BinderHook.install(long).
