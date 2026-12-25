@@ -5,12 +5,23 @@
   Zygisk Null
 
   Values: 1=hide, 0=real value.
+  Safety values: 1=leave that app alone, 0=hook it too.
   Save the file, force-stop the app, then reopen it to apply.
   Remove this file to revert to stock.
 
 -->
 
 <zygisknull>
+
+  <broad>1</broad>                <!-- 1=all apps, 0=listed packages only -->
+  <!-- <package>com.example.app</package> -->
+  <!-- <package>com.another.app</package> -->
+
+  <current-launcher></current-launcher> <!-- cached home app, refreshed on reboot (Currently it has a small auto cache bug) -->
+  <launcher-safety>1</launcher-safety>  <!-- 1=skip launcher, 0=hook it -->
+  <media-provider-safety>1</media-provider-safety> <!-- 1=skip media/storage providers, 0=hook them -->
+  <contacts-provider-safety>1</contacts-provider-safety> <!-- 1=skip contacts providers, 0=hook them -->
+  <system-providers-safety>1</system-providers-safety> <!-- 1=skip other AOSP providers, 0=hook them -->
 
   <sensors>0</sensors>            <!-- empty sensor list -->
   <features>0</features>          <!-- hasSystemFeature=false -->

@@ -13,8 +13,9 @@ ROOT="$PWD"
 OUT="$ROOT/out"
 STAGE="$OUT/stage"
 TOOLS="${ZN_TOOLS:-$HOME/.zygisknull-build}"
-VERSION="$(sed -n 's/^version=v\{0,1\}\([0-9][0-9.]*\).*/\1/p' module.prop | head -1)"
+VERSION="$(sed -n 's/^version=//p' module.prop | head -1)"
 VERSION="${VERSION:-dev}"
+VERSION="${VERSION#v}"
 ZIP_OUT="$OUT/ZygiskNull-v$VERSION-arm64-flashable.zip"
 
 say()  { printf '\n=== %s\n' "$*"; }
