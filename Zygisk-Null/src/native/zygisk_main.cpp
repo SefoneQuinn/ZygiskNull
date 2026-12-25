@@ -109,6 +109,7 @@ static int resolve_dex_path(char *out, size_t out_sz) {
 }
 
 // Load the dex and call ZygiskNull.install(flags).
+static bool g_armed = false;
 static jobject g_dex_loader = nullptr;
 static jclass g_rules_class = nullptr;
 static jmethodID g_install_m = nullptr;
@@ -433,16 +434,19 @@ public:
         if (flags & FEAT_NO_CPU_REV) hw_conf_load();
 
         // Keep this library mapped so the hooks stay in place.
+        g_armed = true;
         if (env) load_dex_and_install(env, flags);
-        hooks_install_all(api);
-        if (env) install_jni_rules(env, api);
-        if (env) install_io_jni_rules(env, api);
 
         ZN_LOGI("ready for %s", pkg[0] ? pkg : "unknown");
     }
 
     void postAppSpecialize(const zygisk::AppSpecializeArgs *args) override {
         (void) args;
+        if (!g_armed) return;
+        g_armed = false;
+        hooks_install_all(api);
+        if (env) install_jni_rules(env, api);
+        if (env) install_io_jni_rules(env, api);
         if (!g_feat_features || !env || !g_rules_class || !g_install_late_m) return;
         env->CallStaticVoidMethod(g_rules_class, g_install_late_m);
         if (env->ExceptionCheck()) {

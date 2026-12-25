@@ -119,7 +119,6 @@ static const char *const CODEC_BASELINES[] = {
 static const char *const CODEC_PATTERNS[] = { "codeccount", nullptr };
 static const char *const CAMERA_BASELINES[] = {
     "_getNumberOfCameras", "()I",
-    "getNumberOfCameras", "()I",
     nullptr
 };
 static const char *const CAMERA_PATTERNS[] = { "numberofcameras", "getcameracount", nullptr };

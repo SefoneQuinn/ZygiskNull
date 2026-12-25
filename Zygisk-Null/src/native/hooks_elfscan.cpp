@@ -7,13 +7,27 @@
 #include <android/log.h>
 
 #define ZN_TAG "ZygiskNull"
-#define N_TARGETS 10
+#define N_TARGETS 8
 static const char *TARGET_SYMS[N_TARGETS] = {
     "open", "open64", "openat", "openat64",
-    "statvfs", "statfs",
     "__system_property_get", "__system_property_read_callback",
     "readlink", "readlinkat"
 };
+static const char *const ALLOW_BASE[] = {
+    "libjavacore.so", "libandroid_runtime.so", "libbase.so",
+    "libcutils.so", nullptr
+};
+
+static bool hooked_lib(const char *path) {
+    if (!path) return false;
+    if (strncmp(path, "/data/app/", 10) == 0) return true;
+    const char *slash = strrchr(path, '/');
+    const char *base = slash ? slash + 1 : path;
+    for (int i = 0; ALLOW_BASE[i]; i++) {
+        if (strcmp(base, ALLOW_BASE[i]) == 0) return true;
+    }
+    return false;
+}
 
 struct dl_entry {
     char path[256];
@@ -100,6 +114,7 @@ extern "C" int zygisknull_elfscan_libc_hooks(struct zygisknull_lib_hooks *out, i
         struct stat st;
         if (stat(entries[i].path, &st) != 0) continue;
 
+        if (!hooked_lib(entries[i].path)) continue;
         bool present[N_TARGETS];
         find_imported_targets(entries[i], present);
         bool any = false;
@@ -115,12 +130,10 @@ extern "C" int zygisknull_elfscan_libc_hooks(struct zygisknull_lib_hooks *out, i
         h.has_open64 = present[1];
         h.has_openat = present[2];
         h.has_openat64 = present[3];
-        h.has_statvfs = present[4];
-        h.has_statfs = present[5];
-        h.has_propget = present[6];
-        h.has_propcb = present[7];
-        h.has_readlink = present[8];
-        h.has_readlinkat = present[9];
+        h.has_propget = present[4];
+        h.has_propcb = present[5];
+        h.has_readlink = present[6];
+        h.has_readlinkat = present[7];
         n++;
     }
     __android_log_print(ANDROID_LOG_INFO, ZN_TAG,

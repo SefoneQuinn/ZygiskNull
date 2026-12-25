@@ -12,8 +12,6 @@ struct zygisknull_lib_hooks {
     bool has_open64;
     bool has_openat;
     bool has_openat64;
-    bool has_statvfs;
-    bool has_statfs;
     bool has_propget;
     bool has_propcb;
     bool has_readlink;

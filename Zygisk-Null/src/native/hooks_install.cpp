@@ -32,6 +32,15 @@ extern int g_feat_usb;
 extern int g_feat_audio;
 extern int g_feat_charger;
 
+static int is_our_hook(void *fn) {
+    return fn == (void *) zygisknull_open_hook ||
+           fn == (void *) zygisknull_openat_hook ||
+           fn == (void *) zygisknull_prop_get_hook ||
+           fn == (void *) zygisknull_prop_cb_hook ||
+           fn == (void *) zygisknull_readlink_hook ||
+           fn == (void *) zygisknull_readlinkat_hook;
+}
+
 void hooks_install_all(zygisk::Api *api) {
     if (!api) {
         __android_log_print(ANDROID_LOG_WARN, ZN_TAG,
@@ -57,7 +66,7 @@ void hooks_install_all(zygisk::Api *api) {
             if (!want || !imported) return;
             oldFn = nullptr;
             api->pltHookRegister(libs[i].dev, libs[i].inode, sym, newFn, &oldFn);
-            if (oldFn) *saveOrig = oldFn;
+            if (oldFn && !is_our_hook(oldFn)) *saveOrig = oldFn;
             did_any = true;
         };
         reg(want_open, libs[i].has_open, "open",

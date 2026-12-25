@@ -10,6 +10,7 @@
 #include <sys/syscall.h>
 #include <sys/system_properties.h>
 #include <android/log.h>
+#include <dlfcn.h>
 
 #define ZN_TAG "ZygiskNull"
 #define ZN_VALUE "unknown\n"
@@ -517,19 +518,14 @@ static void prop_cb_forward(void *cookie, const char *name,
 extern "C" int zygisknull_prop_cb_hook(const void *pi,
         void (*callback)(void *, const char *, const char *, uint32_t), void *cookie) {
     if (!pi || !callback) return -1;
-    if (zygisknull_orig_prop_cb) {
-        void *saved[2] = { (void *) callback, cookie };
-        return zygisknull_orig_prop_cb(pi, prop_cb_forward, saved);
+    if (!zygisknull_orig_prop_cb) {
+        void *sym = dlsym(RTLD_DEFAULT, "__system_property_read_callback");
+        if (sym && sym != (void *) zygisknull_prop_cb_hook)
+            zygisknull_orig_prop_cb = (decltype(zygisknull_orig_prop_cb)) sym;
     }
-    char name[PROP_NAME_MAX];
-    char value[PROP_VALUE_MAX];
-    name[0] = 0;
-    value[0] = 0;
-    if (__system_property_read((const prop_info *) pi, name, value) != 0) return -1;
-    if (g_feat_audio || g_feat_charger) diag_prop(name);
-    apply_prop_rules(name, value, nullptr);
-    callback(cookie, name, value, 0);
-    return 0;
+    if (!zygisknull_orig_prop_cb) return -1;
+    void *saved[2] = { (void *) callback, cookie };
+    return zygisknull_orig_prop_cb(pi, prop_cb_forward, saved);
 }
 
 // Symlink targets can reveal the driver name:
