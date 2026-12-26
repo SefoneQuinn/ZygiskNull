@@ -9,21 +9,21 @@ Scope: `<broad>1</broad>` = all apps. `<broad>0</broad>` + `<package>...</packag
 
 | Tag | Effect when 1 |
 |---|---|
-| `sensors` | empty sensor list |
-| `features` | `hasSystemFeature=false` |
-| `codecs` | 0 media codecs |
-| `usb` | empty USB device/accessory lists |
-| `camera` | no Camera2/Camera1 API |
-| `drm` | empty MediaDrm properties |
-| `gps` | no location providers |
-| `cpu_rev` | generic CPU/SoC identity |
+| `sensors` | returns empty list |
+| `features` | sets `hasSystemFeature=false` |
+| `codecs` | returns empty media codecs |
+| `usb` | returns USB not supported/empty list |
+| `camera` | returns empty Camera1/2 API |
+| `drm` | returns empty MediaDrm properties including HDCP, Security Level, Vendor, Algorithm, Version |
+| `gps` | sets/returns empty gps provider |
+| `cpu_rev` | returns some generic data instead of real value |
 | `manufacturer` | generic Build.MANUFACTURER/BRAND/PRODUCT/DEVICE |
-| `gl_ext` | empty GL_EXTENSIONS/GL_VENDOR/EGL strings |
-| `inputs` | no InputDevice IDs |
+| `gl_ext` | returns empty GL_EXTENSIONS/GL_VENDOR/EGL strings |
+| `inputs` | returns empty InputDevice IDs |
 | `audio` | audio codec/amplifier as `unknown` |
 | `charger` | charger/PMIC identity as `unknown` |
 
-Off: `setprop zygisknull.enable 0` or `setprop persist.zygisknull.enable 0`.
-Log: `logcat -s ZygiskNull`.
+Off: `setprop zygisknull.enable 0` or 
+`setprop persist.zygisknull.enable 0`.
 
 Build: `ZN_TOOLS=/path/to/toolchain PATH=/usr/lib/jvm/jdk-11/bin:$PATH bash build.sh`
