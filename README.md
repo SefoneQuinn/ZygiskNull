@@ -6,7 +6,7 @@ By Selena.
 - Install Magisk [Magisk](https://github.com/topjohnwu/magisk/releases)
 - Install Zygisk Companion <br> from listed but not Limited to [ZygiskNext](https://github.com/Dr-TSNG/ZygiskNext),[ReZygisk](https://github.com/PerformanC/ReZygisk), [YukiZygisk](https://github.com/Rouyashiki/YukiZygisk), [NeoZygisk](https://github.com/JingMatrix/NeoZygisk)
 - Launch Magisk and Move to Modules Tab
-- Click on the '+' on the page and Select the Zygisk Module, and once flashing is complete, Reboot the Device
+- Click on the '+' on the page and Select the Zygisk Companion, and once flashing is complete, Reboot the Device
 - Once Reboot Reopen the Magisk Manager and select [This](https://github.com/SefoneQuinn/ZygiskNull) module and let it flash, Upon Competition, Reboot the Device
 - Once Device has Rebooted, Use CLI with [Termux](https://play.google.com/store/apps/details?id=com.termux) with root or Adb Interface like [platform-tool](https://developer.android.com/tools/releases/platform-tools) for regular shell access with CLI or [AYA](https://aya.liriliri.io/) for root shell access with CLI or even something Simple like Zarchiver File Manager with root access. 
 - Browse the File from <PATH> defined in the config below
