@@ -20,8 +20,9 @@ Scope: `<broad>1</broad>` = all apps. `<broad>0</broad>` + `<package>...</packag
 | `manufacturer` | generic Build.MANUFACTURER/BRAND/PRODUCT/DEVICE |
 | `gl_ext` | returns empty GL_EXTENSIONS/GL_VENDOR/EGL strings |
 | `inputs` | returns empty InputDevice IDs |
-| `audio` | audio codec/amplifier as `unknown` |
+| `audio` | audio codec/amplifier as `unknown` [Parked] |
 | `charger` | charger/PMIC identity as `unknown` |
+| `android` | android version as `<version>`|
 
 Off: `setprop zygisknull.enable 0` or 
 `setprop persist.zygisknull.enable 0`.
